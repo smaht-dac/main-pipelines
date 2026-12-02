@@ -13,7 +13,7 @@ Guidance for AI coding agents working in **main-pipelines**, the umbrella reposi
 
 Component tools (CWL `descriptions/`, `dockerfiles/`, individual `portal_objects/workflows/`) live in the **submodules**, not here. This repo has no `descriptions/` or `dockerfiles/` directory of its own; `docker/ubuntu-py/` holds shared base images only and is not part of the ECR deploy.
 
-Docs live in a separate repo: https://smaht-dac.github.io/pipelines-docs/
+Docs live in a separate repo: https://smaht-dac.github.io/pipelines-docs/. `docs/` here holds operational runbooks only (e.g. the Sentieon license server).
 
 ## Layout
 
@@ -25,8 +25,11 @@ main-pipelines/
 ├── RELEASE.md                      # changelog — see conventions below
 ├── Makefile                        # deploy-base / deploy-all
 ├── .env                            # per-environment deploy config (WOLF / PROD)
+├── .env.srce                       # SRCE deploy config — gitignored, overrides .env when present
 ├── scripts/check_awscred.sh        # interactive pre-deploy credential check
+├── scripts/sentieon/               # license server rebuild (per-account *.env configs are gitignored)
 ├── utils/check_metaworkflows_output.py  # prints output policies/tags for a MWF
+├── docs/                           # operational runbooks (infra setup)
 ├── docker/ubuntu-py/{py38,py39,py310}   # shared base images
 └── <submodules>/                   # shared-, alignment-, sentieon-, qc-,
                                     # rnaseq-, calling-pipelines, smaht-pipeline-utils
@@ -95,7 +98,7 @@ make deploy-base    # shared-pipelines only
 make deploy-all     # all submodules + this repo (".")
 ```
 
-`.env` selects the target environment (WOLF vs. PROD blocks). `scripts/check_awscred.sh` prints the resolved settings and prompts for confirmation. Deployment is outward-facing and account-scoped — **do not run `make deploy-*` unless explicitly asked.**
+`.env` selects the target environment (WOLF vs. PROD blocks). SRCE settings live in the gitignored `.env.srce`, which the Makefile loads after `.env`: while that file exists, every deploy targets SRCE. `scripts/check_awscred.sh` prints the resolved settings and prompts for confirmation. Deployment is outward-facing and account-scoped — **do not run `make deploy-*` unless explicitly asked.**
 
 ## MetaWorkflow YAML conventions
 
@@ -112,5 +115,5 @@ Match the surrounding file exactly; these files are hand-formatted and consisten
 ## Working style
 
 - Changes here are almost always small: a submodule pointer, a `config:` block, a `RELEASE.md` row. Prefer the minimal diff; do not reformat surrounding YAML.
-- `.env` contains environment/account settings — never echo its values into commit messages, PR bodies, or anything leaving the machine.
+- `.env` and `.env.srce` contain environment/account settings — never echo its values into commit messages, PR bodies, or anything leaving the machine.
 - Deploy commands, `git push`, and anything touching AWS are opt-in only.

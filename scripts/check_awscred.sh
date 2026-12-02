@@ -15,7 +15,11 @@ check_vars()
 # Check general variables
 check_vars AWS_ACCOUNT_NUMBER TIBANNA_AWS_REGION GLOBAL_ENV_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 
-echo "The following arguments are currently set in the .env file:"
+if [ -f .env.srce ]; then
+  echo "The following arguments are currently set (.env overridden by .env.srce):"
+else
+  echo "The following arguments are currently set in the .env file:"
+fi
 echo
 echo "Account Number [AWS_ACCOUNT_NUMBER]: $AWS_ACCOUNT_NUMBER"
 echo "Region [AWS_DEFAULT_REGION]: $AWS_DEFAULT_REGION"

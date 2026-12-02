@@ -1,4 +1,6 @@
 include .env
+# SRCE settings live in the gitignored .env.srce, which overrides .env when present
+-include .env.srce
 export
 
 .PHONY: build
