@@ -14,7 +14,7 @@
 |-----------------------------------------------|-------------------|-------------------------------------------------|
 | **Illumina_alignment_GRCh38**                 | main-pipelines    | + Added conversion to CRAM                      |
 | **PacBio_alignment_GRCh38**                   | main-pipelines    | + Added conversion to CRAM                      |
-| **ONT_alignment_GRCh38**                      | main-pipelines    | + Added conversion to CRAM                      |
+| **ONT_alignment_GRCh38**                      | main-pipelines    | + Added conversion to CRAM<br>+ Replaced methylink with TagPorter for tag transfer |
 | **Hi-C_alignment_GRCh38**                     | main-pipelines    | + Added conversion to CRAM                      |
 | **RNA-seq_bulk_short_reads_GRCh38**           | main-pipelines    | *No change since 0.3.0*                         |
 | **RNA-seq_kinnex_long_reads_GRCh38**          | main-pipelines    | *No change since 0.2.0*                         |

@@ -11,3 +11,13 @@ _templates
 **/source
 .idea/
 .vscode/
+
+# Sentieon license server per-account configs and license files (confidential)
+scripts/sentieon/*.env
+scripts/sentieon/*.lic
+!scripts/sentieon/config.example.env
+# Sentieon release tarballs (large binaries, downloaded from Sentieon)
+scripts/sentieon/*.tar.gz
+
+# SRCE deploy config (account-specific, loaded by the Makefile)
+/.env.srce

@@ -4,7 +4,7 @@
 name: ONT_alignment_GRCh38
 description: End-to-end alignment pipeline for Oxford Nanopore Technology data. |
              Run Sentieon minimap2 to align input FASTQ files. |
-             Link methyl tags and read groups from corresponding unaligned input BAM files. |
+             Transfer methylation tags and read groups from corresponding unaligned input BAM files (TagPorter). |
              Sort the alignment BAM files by coordinates. |
              Merge the aligned BAM files. |
              Calculate quality metrics. |
@@ -135,9 +135,9 @@ workflows:
       behavior_on_capacity_limit: wait_and_retry
 
   ## Workflow definition #####################
-  #   methylink
+  #   tagporter_ImportReadGroups
   ############################################
-  methylink:
+  tagporter_ImportReadGroups:
 
     ## Specific arguments ##############
     ####################################
@@ -149,57 +149,7 @@ workflows:
         source: sentieon_minimap2_sort
         source_argument_name: output_file_bam
 
-      methyl_file_bam:
-        argument_type: file.bam
-        source_argument_name: input_files_bam
-        input_dimension: 1
-
-      # Parameter argument
-      nthreads:
-        argument_type: parameter.integer
-        value: 4
-
-    ## Output ##########################
-    #     Output files for the workflow
-    ####################################
-    output:
-
-      # File output
-      output_file_bam:
-        description: methylink output BAM
-        data_category:
-          - Sequencing Reads
-        data_type:
-          - Aligned Reads
-        s3_lifecycle_category: no_storage
-
-    ## EC2 Configuration to use ########
-    ####################################
-    config:
-      instance_type:
-        - t3.xlarge
-      ebs_size: "4.5x"
-      ebs_optimized: True
-      spot_instance: False
-      run_name: run_methylink
-      behavior_on_capacity_limit: wait_and_retry
-
-  ## Workflow definition #####################
-  #   ImportReadGroups_methylink
-  ############################################
-  ImportReadGroups_methylink:
-
-    ## Specific arguments ##############
-    ####################################
-    input:
-
-      # File argument
-      target_file_bam:
-        argument_type: file.bam
-        source: methylink
-        source_argument_name: output_file_bam
-
-      input_file_bam:
+      source_file_bam:
         argument_type: file.bam
         source_argument_name: input_files_bam
         input_dimension: 1
@@ -211,6 +161,14 @@ workflows:
       library_id:
         argument_type: parameter.string
 
+      tags:
+        argument_type: parameter.string
+        value: "MM,ML,MN,RG"
+
+      nthreads:
+        argument_type: parameter.integer
+        value: 4
+
     ## Output ##########################
     #     Output files for the workflow
     ####################################
@@ -218,7 +176,7 @@ workflows:
 
       # File output
       output_file_bam:
-        description: ImportReadGroups_methylink output BAM
+        description: tagporter_ImportReadGroups output BAM
         data_category:
           - Sequencing Reads
         data_type:
@@ -229,18 +187,16 @@ workflows:
     ####################################
     config:
       instance_type:
-        - c5.xlarge
-        - c5a.xlarge
         - m5.xlarge
         - m5a.xlarge
         - m6i.xlarge
         - m6a.xlarge
         - m7i.xlarge
         - m7a.xlarge
-      ebs_size: "2.5x"
+      ebs_size: "4.5x"
       ebs_optimized: True
       spot_instance: True
-      run_name: run_ImportReadGroups_methylink
+      run_name: run_tagporter_ImportReadGroups
       behavior_on_capacity_limit: wait_and_retry
 
   ## Workflow definition #####################
@@ -255,7 +211,7 @@ workflows:
       # File argument
       input_files_bam:
         argument_type: file.bam
-        source: ImportReadGroups_methylink
+        source: tagporter_ImportReadGroups
         source_argument_name: output_file_bam
         gather: 1
         mount: True
